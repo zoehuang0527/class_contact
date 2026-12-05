@@ -12,19 +12,22 @@ python3 -m http.server 43271 --bind 127.0.0.1 --directory public
 
 預設顯示範例事項，新增、編輯及刪除會儲存在目前瀏覽器。設定 Firebase 後，網站會切換為登入及雲端同步模式。
 
-## 開通 Firebase 並部署
+## Firebase 部署
 
-1. 在 [Firebase Console](https://console.firebase.google.com/) 建立專案並註冊 Web 應用程式。將 Web 應用程式設定物件填入 `public/config.js` 的 `firebaseConfig`，可在同一個檔案修改班級名稱。Firebase Web 設定物件可由瀏覽器讀取，請勿放入管理員金鑰或服務帳戶憑證。
-2. 在同一專案建立預設的 Cloud Firestore 資料庫，並在 Authentication 啟用電子郵件／密碼登入。從 Authentication 新增使用者，記下各帳號的 UID。
-3. 在 Firestore 建立 `members` 集合，以 UID 作為文件 ID。文件內新增字串欄位 `role`，教師填 `teacher`，家長或學生填 `reader`。可由 Firebase 管理者在 Console 新增、變更或移除這些文件。
-4. 使用已授權的 Firebase CLI，將下方的 `YOUR_PROJECT_ID` 改為班級專案 ID，再部署 Firestore 規則與 Hosting。部署後的網址會由 CLI 顯示。若原本的登入已失效，請執行 `firebase login --reauth`。
+預設專案為 `class-contact-zoe-20261206`。Firebase Hosting 會提供網頁應用程式的 SDK 設定。本機預覽會繼續使用範例資料。可在 `public/config.js` 修改班級名稱。
 
 ```sh
-firebase login
-firebase deploy --only firestore:rules,hosting --project YOUR_PROJECT_ID
+firebase deploy --only firestore:rules,hosting --project class-contact-zoe-20261206
 ```
 
-應用程式使用單一班級資料集。教師可新增、修改及刪除事項，家長與學生登入後可查看該班資料。規則以 `members` 文件控制讀寫權限。
+若 CLI 登入已失效，請執行 `firebase login --reauth`。部署到其他專案時，請先註冊 Web 應用程式、建立預設 Cloud Firestore 資料庫並啟用電子郵件／密碼登入，再以 `--project` 指定目標專案。
+
+## 開通班級帳號
+
+1. 在 [Firebase Authentication](https://console.firebase.google.com/project/class-contact-zoe-20261206/authentication/users) 新增帳號，記下各帳號的 UID。
+2. 在 Firestore 的 `members` 集合，以 UID 為文件 ID 建立文件，並新增字串欄位 `role`。教師填 `teacher`，家長或學生填 `reader`。可由 Firebase 管理者在 Console 新增、變更或移除這些文件。
+
+應用程式使用單一班級資料集。教師可新增、修改及刪除事項，家長與學生登入後可查看該班資料。
 
 - [Firebase Web 設定](https://firebase.google.com/docs/web/setup)
 - [Firestore 安全規則](https://firebase.google.com/docs/firestore/security/get-started)

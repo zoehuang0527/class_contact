@@ -1,4 +1,4 @@
-import { className, firebaseConfig, useEmulators } from './config.js';
+import { className, loadFirebaseConfig, useEmulators } from './config.js';
 import { dateLabel, fullDate, monthDays, shiftDay, shiftMonth, shortDate, todayInTaipei } from './dates.js';
 import { loadPreview, savePreview } from './preview.js';
 
@@ -319,14 +319,15 @@ async function start() {
     $('#field-category').add(new Option(label, category));
   }
 
-  if (!firebaseConfig) {
-    state.entries = loadPreview(state.selected);
-    showWorkspace('teacher');
-    return;
-  }
-
   showAccess('正在連線到 Firebase…');
   try {
+    const firebaseConfig = await loadFirebaseConfig();
+    if (!firebaseConfig) {
+      state.entries = loadPreview(state.selected);
+      showWorkspace('teacher');
+      return;
+    }
+
     const { connectClassroom } = await import('./firebase.js');
     cloud = connectClassroom(firebaseConfig, useEmulators);
     cloud.onUser(handleUser);
