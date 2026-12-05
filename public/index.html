@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#174b40">
+  <meta name="description" content="查看班級聯絡事項與行事曆。">
+  <title>班級聯絡簿</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand"><span class="brand-icon" data-icon="book"></span><span id="class-name">班級聯絡簿</span></div>
+      <div class="header-actions">
+        <span class="mode" id="mode" hidden></span>
+        <button class="button small light" id="sign-out" type="button" hidden>登出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="access" class="access panel" aria-labelledby="access-title" hidden>
+      <span class="access-icon" data-icon="book"></span>
+      <h1 id="access-title">班級聯絡簿</h1>
+      <p id="access-message" role="status"></p>
+      <form id="sign-in" hidden>
+        <label>電子郵件<input name="email" type="email" autocomplete="username" required></label>
+        <label>密碼<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="button primary" type="submit">登入</button>
+      </form>
+    </section>
+
+    <div id="workspace" hidden>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">每日聯絡簿</h1>
+          <p>查看每日聯絡事項，掌握班級重要日期。</p>
+        </div>
+        <button class="button primary" id="add-entry" type="button" hidden>
+          <span data-icon="plus"></span>新增事項
+        </button>
+      </section>
+
+      <div class="workspace-grid">
+        <section id="notebook" class="panel notebook" aria-labelledby="selected-date">
+          <div class="day-header">
+            <div class="day-block" aria-hidden="true">
+              <span id="date-month"></span><strong id="date-number"></strong>
+            </div>
+            <div class="day-label">
+              <p id="date-year"></p>
+              <h2 id="selected-date" tabindex="-1" aria-live="polite"></h2>
+            </div>
+            <div class="nav-buttons">
+              <button class="icon-button" type="button" data-day="-1" title="前一天" aria-label="前一天"><span data-icon="left"></span></button>
+              <button class="icon-button" type="button" data-day="1" title="後一天" aria-label="後一天"><span data-icon="right"></span></button>
+            </div>
+          </div>
+          <p class="data-message" id="data-message" role="status" hidden></p>
+          <div class="entries" id="entries"></div>
+        </section>
+
+        <aside class="panel calendar" aria-labelledby="calendar-title">
+          <div class="calendar-header">
+            <span class="calendar-icon" data-icon="calendar"></span>
+            <h2 id="calendar-title">班級行事曆</h2>
+            <button class="button small today-button" id="today" type="button">今天</button>
+          </div>
+          <div class="calendar-month">
+            <button class="icon-button subtle" type="button" data-month="-1" title="上個月" aria-label="上個月"><span data-icon="left"></span></button>
+            <h3 id="visible-month" aria-live="polite"></h3>
+            <button class="icon-button subtle" type="button" data-month="1" title="下個月" aria-label="下個月"><span data-icon="right"></span></button>
+          </div>
+          <div class="calendar-grid weekday-row" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+          <div class="calendar-grid" id="calendar-days" role="group" aria-labelledby="visible-month"></div>
+          <ul class="legend" id="legend" aria-label="事項類別"></ul>
+        </aside>
+      </div>
+    </div>
+    <p class="toast" id="notice" role="status" hidden></p>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="entry-form">
+      <div class="dialog-heading">
+        <h2 id="editor-title">新增事項</h2>
+        <button class="icon-button subtle" type="button" data-close title="關閉" aria-label="關閉"><span data-icon="close"></span></button>
+      </div>
+      <label>類別<select id="field-category" name="category" required></select></label>
+      <label>事項名稱<input name="title" maxlength="100" required placeholder="輸入事項名稱"></label>
+      <label>詳細內容<textarea name="detail" maxlength="1500" rows="3" placeholder="補充說明（選填）"></textarea></label>
+      <div class="date-fields">
+        <label>聯絡簿日期<input name="entryDate" type="date" min="1000-01-01" max="9999-12-31" required></label>
+        <label>行事曆日期<span class="optional">（選填）</span><input name="eventDate" type="date" min="1000-01-01" max="9999-12-31" aria-describedby="event-help"></label>
+      </div>
+      <p class="field-help" id="event-help">填寫行事曆日期後，這筆事項會標記在該日。</p>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button secondary" type="button" data-close>取消</button>
+        <button class="button primary" type="submit">儲存事項</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <form id="delete-form">
+      <div class="dialog-heading"><h2 id="delete-title">刪除事項</h2></div>
+      <p id="delete-message"></p>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button secondary" type="button" data-close autofocus>取消</button>
+        <button class="button danger" type="submit">刪除</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

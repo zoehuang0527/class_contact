@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function hasRole(roles) {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/members/$(request.auth.uid)).data.role in roles;
+    }
+
+    function isDate(value) {
+      return value is string &&
+        value.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])');
+    }
+
+    function validEntry(data) {
+      return data.keys().hasAll(['category', 'title', 'detail', 'entryDate', 'eventDate', 'createdAt']) &&
+        data.keys().hasOnly(['category', 'title', 'detail', 'entryDate', 'eventDate', 'createdAt']) &&
+        data.category in ['materials', 'homework', 'exam', 'other'] &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 100 &&
+        data.detail is string && data.detail.size() <= 1500 &&
+        isDate(data.entryDate) &&
+        (data.eventDate == null || isDate(data.eventDate)) &&
+        data.createdAt is timestamp;
+    }
+
+    match /members/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /entries/{id} {
+      allow read: if hasRole(['teacher', 'reader']);
+      allow create: if hasRole(['teacher']) && validEntry(request.resource.data) &&
+        request.resource.data.createdAt == request.time;
+      allow update: if hasRole(['teacher']) && validEntry(request.resource.data) &&
+        request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if hasRole(['teacher']);
+    }
+  }
+}
