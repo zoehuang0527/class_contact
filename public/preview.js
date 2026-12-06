@@ -6,7 +6,7 @@ function examples(today) {
   const items = [
     ['materials', '攜帶美勞用品', '請準備剪刀、膠水和彩色筆，放入美勞袋。', 0, 1],
     ['homework', '國語習作第八課', '完成習作第 48–51 頁，並檢查錯字。', 0, 2],
-    ['exam', '數學小考', '複習第五單元「分數」，記得帶鉛筆和橡皮擦。', 0, 4],
+    ['exam', '第五單元「分數」', '複習第五單元「分數」，記得帶鉛筆和橡皮擦。', 0, 4],
     ['homework', '閱讀十五分鐘', '選一本喜歡的書，和家人分享一段印象深刻的內容。', 1, null],
     ['materials', '繳交圖書館借閱單', '請將簽名後的借閱單交給老師。', 4, 7],
   ];
@@ -18,6 +18,7 @@ function examples(today) {
     entryDate: shiftDay(today, entryOffset),
     eventDate: eventOffset === null ? null : shiftDay(today, eventOffset),
     createdAt: index,
+    ...(category === 'exam' ? { subject: 'math', examType: 'quiz' } : {}),
   }));
 }
 

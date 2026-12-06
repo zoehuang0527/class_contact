@@ -2,12 +2,13 @@
 const firebaseConfig = null;
 export const className = '班級聯絡簿';
 
-// Only enable this for Local Emulator Suite testing.
-export const useEmulators = false;
+const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+export const useEmulators = isLocal && new URLSearchParams(window.location.search).get('firebase') === 'emulator';
 
 export async function loadFirebaseConfig() {
+  if (useEmulators) return { apiKey: 'demo-key', projectId: 'demo-class-score' };
   if (firebaseConfig) return firebaseConfig;
-  if (['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) return null;
+  if (isLocal) return null;
 
   const response = await fetch('/__/firebase/init.json');
   if (!response.ok) throw new Error('Firebase Hosting configuration is unavailable.');

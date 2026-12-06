@@ -11,10 +11,18 @@ service cloud.firestore {
         value.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])');
     }
 
+    function validExamClassification(data) {
+      return !data.keys().hasAny(['subject', 'examType']) ||
+        (data.keys().hasAll(['subject', 'examType']) &&
+          data.subject in ['chinese', 'english', 'math', 'history', 'geography', 'civics', 'science', 'other'] &&
+          data.examType in ['quiz', 'major', 'term']);
+    }
+
     function validEntry(data) {
       return data.keys().hasAll(['category', 'title', 'detail', 'entryDate', 'eventDate', 'createdAt']) &&
-        data.keys().hasOnly(['category', 'title', 'detail', 'entryDate', 'eventDate', 'createdAt']) &&
+        data.keys().hasOnly(['category', 'title', 'detail', 'entryDate', 'eventDate', 'createdAt', 'subject', 'examType']) &&
         data.category in ['materials', 'homework', 'exam', 'other'] &&
+        (data.category == 'exam' ? validExamClassification(data) : !data.keys().hasAny(['subject', 'examType'])) &&
         data.title is string && data.title.size() > 0 && data.title.size() <= 100 &&
         data.detail is string && data.detail.size() <= 1500 &&
         isDate(data.entryDate) &&

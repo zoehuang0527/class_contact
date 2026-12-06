@@ -361,7 +361,8 @@ form input, form textarea, form select {
 }
 form input[type="date"] { min-width: 0; }
 form textarea { resize: vertical; }
-.date-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.date-fields, .exam-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.exam-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
 .field-help, .optional { font-weight: 500; color: var(--muted); font-size: .875rem; }
 .field-help { margin: 0; }
 .form-error { color: #9c272f; font-weight: 650; }

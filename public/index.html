@@ -89,7 +89,11 @@
         <button class="icon-button subtle" type="button" data-close title="關閉" aria-label="關閉"><span data-icon="close"></span></button>
       </div>
       <label>類別<select id="field-category" name="category" required></select></label>
-      <label>事項名稱<input name="title" maxlength="100" required placeholder="輸入事項名稱"></label>
+      <fieldset class="exam-fields" id="exam-fields" hidden disabled>
+        <label>科目<select name="subject" required><option value="">請選擇科目</option></select></label>
+        <label>類型<select name="examType" required><option value="">請選擇類型</option></select></label>
+      </fieldset>
+      <label><span id="title-label">事項名稱</span><input name="title" maxlength="100" required placeholder="輸入事項名稱"></label>
       <label>詳細內容<textarea name="detail" maxlength="1500" rows="3" placeholder="補充說明（選填）"></textarea></label>
       <div class="date-fields">
         <label>聯絡簿日期<input name="entryDate" type="date" min="1000-01-01" max="9999-12-31" required></label>

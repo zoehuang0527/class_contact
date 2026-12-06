@@ -3,7 +3,7 @@ import {
   connectAuthEmulator, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
 } from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js';
 import {
-  addDoc, collection, connectFirestoreEmulator, deleteDoc, doc, getFirestore,
+  addDoc, collection, connectFirestoreEmulator, deleteDoc, deleteField, doc, getFirestore,
   onSnapshot, serverTimestamp, updateDoc,
 } from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js';
 
@@ -33,7 +33,8 @@ export function connectClassroom(config, useEmulators) {
     signIn: (email, password) => signInWithEmailAndPassword(auth, email, password),
     signOut: () => signOut(auth),
     save: (id, fields) => id
-      ? updateDoc(doc(entries, id), fields)
+      ? updateDoc(doc(entries, id), fields.category === 'exam'
+        ? fields : { ...fields, subject: deleteField(), examType: deleteField() })
       : addDoc(entries, { ...fields, createdAt: serverTimestamp() }),
     remove: (id) => deleteDoc(doc(entries, id)),
   };

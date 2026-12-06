@@ -1,5 +1,6 @@
 import { className, loadFirebaseConfig, useEmulators } from './config.js';
 import { dateLabel, fullDate, monthDays, shiftDay, shiftMonth, shortDate, todayInTaipei } from './dates.js';
+import { addExamOptions, examClassification, examLabel } from './exams.js';
 import { loadPreview, savePreview } from './preview.js';
 
 const categories = {
@@ -130,17 +131,19 @@ function renderEntries(entries) {
 function renderEntry(entry) {
   const item = element('li', 'entry');
   const top = element('div', 'entry-top');
-  const title = element('h4', '', entry.title);
+  const classification = entry.category === 'exam' ? examLabel(entry) : '';
+  const name = classification ? `${classification}・${entry.title}` : entry.title;
+  const title = element('h4', '', name);
   top.append(title);
 
   if (state.role === 'teacher' && !state.dataError) {
     const actions = element('div', 'entry-actions');
-    const edit = iconButton('pencil', '編輯 ' + entry.title);
-    const remove = iconButton('trash', '刪除 ' + entry.title);
+    const edit = iconButton('pencil', '編輯 ' + name);
+    const remove = iconButton('trash', '刪除 ' + name);
     edit.addEventListener('click', () => openEditor(entry));
     remove.addEventListener('click', () => {
       deletingId = entry.id;
-      $('#delete-message').textContent = `確定刪除「${entry.title}」？`;
+      $('#delete-message').textContent = `確定刪除「${name}」？`;
       setError(deleteForm, '');
       deletion.showModal();
     });
@@ -203,19 +206,36 @@ function selectDate(key) {
   render();
 }
 
+function updateExamFields() {
+  const { category, title } = entryForm.elements;
+  const isExam = category.value === 'exam';
+  const fields = $('#exam-fields');
+  fields.hidden = !isExam;
+  fields.disabled = !isExam;
+  $('#title-label').textContent = isExam ? '項目' : '事項名稱';
+  title.placeholder = isExam ? '輸入考試項目' : '輸入事項名稱';
+  $('#event-help').textContent = isExam
+    ? '填寫行事曆日期後，這筆考試會同步到班級成績簿。'
+    : '填寫行事曆日期後，這筆事項會標記在該日。';
+}
+
 function openEditor(entry) {
   entryForm.reset();
   editingId = entry?.id;
   $('#editor-title').textContent = entry ? '編輯事項' : '新增事項';
-  const { category, title, detail, entryDate, eventDate } = entryForm.elements;
+  const { category, title, detail, entryDate, eventDate, subject, examType } = entryForm.elements;
   category.value = entry?.category ?? 'materials';
+  const classification = examClassification(entry ?? {});
+  subject.value = classification.subject ?? '';
+  examType.value = classification.examType ?? '';
+  updateExamFields();
   title.value = entry?.title ?? '';
   detail.value = entry?.detail ?? '';
   entryDate.value = entry?.entryDate ?? state.selected;
   eventDate.value = entry?.eventDate ?? '';
   setError(entryForm, '');
   editor.showModal();
-  title.focus();
+  (category.value === 'exam' && !subject.value ? subject : title).focus();
 }
 
 function setError(form, message) {
@@ -319,6 +339,7 @@ async function start() {
     $('#field-category').add(new Option(label, category));
   }
 
+  addExamOptions(entryForm.elements);
   showAccess('正在連線到 Firebase…');
   try {
     const firebaseConfig = await loadFirebaseConfig();
@@ -383,6 +404,8 @@ $('#sign-out').addEventListener('click', async () => {
   }
 });
 
+entryForm.elements.category.addEventListener('change', updateExamFields);
+
 entryForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (state.role !== 'teacher') {
@@ -395,7 +418,7 @@ entryForm.addEventListener('submit', async (event) => {
   fields.detail = fields.detail.trim();
   fields.eventDate ||= null;
   if (!fields.title) {
-    setError(entryForm, '請輸入事項名稱。');
+    setError(entryForm, fields.category === 'exam' ? '請輸入考試項目。' : '請輸入事項名稱。');
     entryForm.elements.title.focus();
     return;
   }
@@ -407,7 +430,15 @@ entryForm.addEventListener('submit', async (event) => {
       await cloud.save(editingId, fields);
     } else {
       const entries = editingId
-        ? state.entries.map((entry) => entry.id === editingId ? { ...entry, ...fields } : entry)
+        ? state.entries.map((entry) => {
+          if (entry.id !== editingId) return entry;
+          const updated = { ...entry, ...fields };
+          if (fields.category !== 'exam') {
+            delete updated.subject;
+            delete updated.examType;
+          }
+          return updated;
+        })
         : [...state.entries, { ...fields, id: crypto.randomUUID(), createdAt: Date.now() }];
       savePreview(entries);
       state.entries = entries;
