@@ -118,10 +118,11 @@
     </form>
   </dialog>
 
-  <dialog id="delete-dialog" aria-labelledby="delete-title">
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-item-name delete-message">
     <form id="delete-form">
       <div class="dialog-heading"><h2 id="delete-title">刪除事項</h2></div>
-      <p id="delete-message"></p>
+      <p id="delete-item-name"></p>
+      <p id="delete-message">刪掉項目後，考試成績（作業項目）也會一並刪除，確定要刪除嗎？</p>
       <p class="form-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button class="button secondary" type="button" data-close autofocus>取消</button>

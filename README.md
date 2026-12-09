@@ -6,6 +6,8 @@
 
 新增或編輯「考試」時，先選科目和類型，再輸入考試項目。考試會依截止日期同步到班級成績簿，沿用同一筆聯絡簿事項的登記紀錄。
 
+教師確認刪除聯絡簿事項後，會一併刪除從該事項同步的成績、訂正、作業繳交及相關封存紀錄。
+
 ## 本機預覽
 
 在專案根目錄執行以下指令，開啟 [本機預覽](http://127.0.0.1:43271/)。
@@ -16,19 +18,13 @@ python3 -m http.server 43271 --bind 127.0.0.1 --directory public
 
 預設顯示範例事項，新增、編輯及刪除會儲存在目前瀏覽器。設定 Firebase 後，網站會切換為登入及雲端同步模式。
 
-## Firebase 部署
+## 正式入口與部署
 
-預設專案為 `class-contact-zoe-20261206`。Firebase Hosting 會提供網頁應用程式的 SDK 設定。本機預覽會繼續使用範例資料。可在 `public/config.js` 修改班級名稱。
+[正式聯絡簿](https://class-accounts-zoe-20261206.web.app/?platform=contact) 由 `class_accounts` 統一管理登入與權限。發布聯絡簿更新時，在 `class_accounts/scripts/platforms.json` 更新聯絡簿的提交版本，再依權限中心的部署流程發布。
 
-```sh
-firebase deploy --only hosting --project class-contact-zoe-20261206
-```
+本專案的 Firestore 規則供獨立版本與本機模擬器使用。正式入口使用 `class_accounts/firestore.rules`。可在 `public/config.js` 修改聯絡簿名稱。
 
-正式環境與班級成績簿共用 Firestore。跨站部署時，先從 `class_score` 部署共用規則，再部署聯絡簿 Hosting。
-
-若 CLI 登入已失效，請執行 `firebase login --reauth`。部署到其他專案時，請先註冊 Web 應用程式、建立預設 Cloud Firestore 資料庫並啟用電子郵件／密碼登入，再以 `--project` 指定目標專案。
-
-## 開通班級帳號
+## 獨立版本的班級帳號
 
 1. 在 [Firebase Authentication](https://console.firebase.google.com/project/class-contact-zoe-20261206/authentication/users) 新增帳號，記下各帳號的 UID。
 2. 在 Firestore 的 `members` 集合，以 UID 為文件 ID 建立文件，並新增字串欄位 `role`。教師填 `teacher`，家長或學生填 `reader`。可由 Firebase 管理者在 Console 新增、變更或移除這些文件。

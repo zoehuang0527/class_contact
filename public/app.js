@@ -144,7 +144,7 @@ function renderEntry(entry) {
     edit.addEventListener('click', () => openEditor(entry));
     remove.addEventListener('click', () => {
       deletingId = entry.id;
-      $('#delete-message').textContent = `確定刪除「${name}」？`;
+      $('#delete-item-name').textContent = `「${name}」`;
       setError(deleteForm, '');
       deletion.showModal();
     });
@@ -472,6 +472,7 @@ entryForm.addEventListener('submit', async (event) => {
 
 deleteForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (deleteForm.getAttribute('aria-busy') === 'true') return;
   if (state.role !== 'teacher') {
     setError(deleteForm, '此帳號目前無法刪除事項。');
     return;

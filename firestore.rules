@@ -34,13 +34,41 @@ service cloud.firestore {
       allow get: if request.auth != null && request.auth.uid == uid;
     }
 
+    function entryIsBeingDeleted(id) {
+      let path = /databases/$(database)/documents/entries/$(id);
+      return exists(path) && !existsAfter(path);
+    }
+
+    function noLinkedRecordsAfter(id) {
+      let key = 'contact_' + id;
+      return !existsAfter(/databases/$(database)/documents/scoreContactProgress/$(id)) &&
+        !existsAfter(/databases/$(database)/documents/scoreArchives/$(key)) &&
+        !existsAfter(/databases/$(database)/documents/homeworkContactProgress/$(id)) &&
+        !existsAfter(/databases/$(database)/documents/homeworkArchives/$(key));
+    }
+
     match /entries/{id} {
       allow read: if hasRole(['teacher', 'reader']);
       allow create: if hasRole(['teacher']) && validEntry(request.resource.data) &&
         request.resource.data.createdAt == request.time;
       allow update: if hasRole(['teacher']) && validEntry(request.resource.data) &&
         request.resource.data.createdAt == resource.data.createdAt;
-      allow delete: if hasRole(['teacher']);
+      allow delete: if hasRole(['teacher']) && noLinkedRecordsAfter(id);
+    }
+
+    match /{linkedCollection}/{key} {
+      function isProgress() {
+        return linkedCollection in ['scoreContactProgress', 'homeworkContactProgress'];
+      }
+
+      function isContactArchive() {
+        return linkedCollection in ['scoreArchives', 'homeworkArchives'] && key.matches('^contact_.+$');
+      }
+
+      allow get: if (isProgress() || isContactArchive()) && hasRole(['teacher']);
+      allow delete: if hasRole(['teacher']) &&
+        ((isProgress() && entryIsBeingDeleted(key)) ||
+          (isContactArchive() && entryIsBeingDeleted(key.replace('^contact_', ''))));
     }
   }
 }

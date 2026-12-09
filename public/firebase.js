@@ -3,8 +3,8 @@ import {
   connectAuthEmulator, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
 } from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js';
 import {
-  addDoc, collection, connectFirestoreEmulator, deleteDoc, deleteField, doc, getFirestore,
-  onSnapshot, serverTimestamp, updateDoc,
+  addDoc, collection, connectFirestoreEmulator, deleteField, doc, getFirestore,
+  onSnapshot, runTransaction, serverTimestamp, updateDoc,
 } from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js';
 
 export function connectClassroom(config, useEmulators) {
@@ -36,6 +36,22 @@ export function connectClassroom(config, useEmulators) {
       ? updateDoc(doc(entries, id), fields.category === 'exam'
         ? fields : { ...fields, subject: deleteField(), examType: deleteField() })
       : addDoc(entries, { ...fields, createdAt: serverTimestamp() }),
-    remove: (id) => deleteDoc(doc(entries, id)),
+    remove: (id) => runTransaction(db, async (transaction) => {
+      const origin = await transaction.get(doc(entries, id));
+      if (!origin.exists()) return;
+
+      // An entry may have changed categories, so check both sets of linked records.
+      const archiveKey = `contact_${id}`;
+      const linked = await Promise.all([
+        transaction.get(doc(db, 'scoreContactProgress', id)),
+        transaction.get(doc(db, 'scoreArchives', archiveKey)),
+        transaction.get(doc(db, 'homeworkContactProgress', id)),
+        transaction.get(doc(db, 'homeworkArchives', archiveKey)),
+      ]);
+      for (const item of linked) {
+        if (item.exists()) transaction.delete(item.ref);
+      }
+      transaction.delete(origin.ref);
+    }),
   };
 }
