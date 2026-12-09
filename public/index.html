@@ -84,7 +84,7 @@
   </main>
 
   <dialog id="editor" aria-labelledby="editor-title">
-    <form id="entry-form">
+    <form id="entry-form" novalidate>
       <div class="dialog-heading">
         <h2 id="editor-title">新增事項</h2>
         <button class="icon-button subtle" type="button" data-close title="關閉" aria-label="關閉"><span data-icon="close"></span></button>
@@ -98,13 +98,22 @@
       <label>詳細內容<textarea name="detail" maxlength="1500" rows="3" placeholder="補充說明（選填）"></textarea></label>
       <div class="date-fields">
         <label>聯絡簿日期<input name="entryDate" type="date" min="1000-01-01" max="9999-12-31" required></label>
-        <label>行事曆日期<span class="optional">（選填）</span><input name="eventDate" type="date" min="1000-01-01" max="9999-12-31" aria-describedby="event-help"></label>
+        <label><span id="event-date-label">截止日期</span><span id="event-date-status" class="optional">（必填）</span><input name="eventDate" type="date" min="1000-01-01" max="9999-12-31" aria-describedby="event-help"></label>
       </div>
       <p class="field-help" id="event-help">填寫行事曆日期後，這筆事項會標記在該日。</p>
       <p class="form-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button class="button secondary" type="button" data-close>取消</button>
         <button class="button primary" type="submit">儲存事項</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="missing-date-dialog" role="alertdialog" aria-labelledby="missing-date-title">
+    <form method="dialog">
+      <div class="dialog-heading"><h2 id="missing-date-title">尚未填寫檢核日期</h2></div>
+      <div class="dialog-actions">
+        <button class="button primary" type="submit" autofocus>確定</button>
       </div>
     </form>
   </dialog>

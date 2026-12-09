@@ -4,10 +4,10 @@ import { addExamOptions, examClassification, examLabel } from './exams.js';
 import { loadPreview, savePreview } from './preview.js';
 
 const categories = {
-  materials: { label: '攜帶與繳交', icon: 'bag' },
-  homework: { label: '作業', icon: 'pencil' },
-  exam: { label: '考試', icon: 'clipboard' },
-  other: { label: '其他', icon: 'more' },
+  materials: { label: '攜帶與繳交', icon: 'bag', requiresEventDate: true },
+  homework: { label: '作業', icon: 'pencil', requiresEventDate: true },
+  exam: { label: '考試', icon: 'clipboard', requiresEventDate: true },
+  other: { label: '其他', icon: 'more', requiresEventDate: false },
 };
 
 const iconPaths = {
@@ -30,6 +30,7 @@ const access = $('#access');
 const signInForm = $('#sign-in');
 const editor = $('#editor');
 const entryForm = $('#entry-form');
+const missingDateDialog = $('#missing-date-dialog');
 const deletion = $('#delete-dialog');
 const deleteForm = $('#delete-form');
 const calendarDays = $('#calendar-days');
@@ -206,17 +207,20 @@ function selectDate(key) {
   render();
 }
 
-function updateExamFields() {
-  const { category, title } = entryForm.elements;
+function updateEntryFields() {
+  const { category, title, eventDate } = entryForm.elements;
   const isExam = category.value === 'exam';
+  eventDate.required = categories[category.value].requiresEventDate;
+  $('#event-date-label').textContent = eventDate.required ? '截止日期' : '行事曆日期';
+  $('#event-date-status').textContent = eventDate.required ? '（必填）' : '（選填）';
   const fields = $('#exam-fields');
   fields.hidden = !isExam;
   fields.disabled = !isExam;
   $('#title-label').textContent = isExam ? '項目' : '事項名稱';
   title.placeholder = isExam ? '輸入考試項目' : '輸入事項名稱';
   $('#event-help').textContent = isExam
-    ? '填寫行事曆日期後，這筆考試會同步到班級成績簿。'
-    : '填寫行事曆日期後，這筆事項會標記在該日。';
+    ? '截止日期會顯示在行事曆，並同步到班級成績簿。'
+    : '填寫日期後，這筆事項會標記在行事曆的該日。';
 }
 
 function openEditor(entry) {
@@ -228,7 +232,7 @@ function openEditor(entry) {
   const classification = examClassification(entry ?? {});
   subject.value = classification.subject ?? '';
   examType.value = classification.examType ?? '';
-  updateExamFields();
+  updateEntryFields();
   title.value = entry?.title ?? '';
   detail.value = entry?.detail ?? '';
   entryDate.value = entry?.entryDate ?? state.selected;
@@ -404,7 +408,8 @@ $('#sign-out').addEventListener('click', async () => {
   }
 });
 
-entryForm.elements.category.addEventListener('change', updateExamFields);
+entryForm.elements.category.addEventListener('change', updateEntryFields);
+missingDateDialog.addEventListener('close', () => entryForm.elements.eventDate.focus());
 
 entryForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -412,6 +417,13 @@ entryForm.addEventListener('submit', async (event) => {
     setError(entryForm, '此帳號目前無法編輯事項。');
     return;
   }
+
+  const { eventDate } = entryForm.elements;
+  if (eventDate.required && !eventDate.value) {
+    missingDateDialog.showModal();
+    return;
+  }
+  if (!entryForm.reportValidity()) return;
 
   const fields = Object.fromEntries(new FormData(entryForm));
   fields.title = fields.title.trim();
