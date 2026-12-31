@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#174b40">
+  <meta name="theme-color" content="#f5f7fa">
   <meta name="description" content="查看班級聯絡事項與行事曆。">
   <title>班級聯絡簿</title>
   <link rel="stylesheet" href="/style.css">
@@ -35,10 +35,7 @@
 
     <div id="workspace" hidden>
       <section class="intro" aria-labelledby="page-title">
-        <div>
-          <h1 id="page-title">每日聯絡簿</h1>
-          <p>查看每日聯絡事項，掌握班級重要日期。</p>
-        </div>
+        <h1 id="page-title">每日聯絡簿</h1>
         <button class="button primary" id="add-entry" type="button" hidden>
           <span data-icon="plus"></span>新增事項
         </button>
@@ -47,9 +44,6 @@
       <div class="workspace-grid">
         <section id="notebook" class="panel notebook" aria-labelledby="selected-date">
           <div class="day-header">
-            <div class="day-block" aria-hidden="true">
-              <span id="date-month"></span><strong id="date-number"></strong>
-            </div>
             <div class="day-label">
               <p id="date-year"></p>
               <h2 id="selected-date" tabindex="-1" aria-live="polite"></h2>
@@ -65,14 +59,15 @@
 
         <aside class="panel calendar" aria-labelledby="calendar-title">
           <div class="calendar-header">
-            <span class="calendar-icon" data-icon="calendar"></span>
             <h2 id="calendar-title">班級行事曆</h2>
             <button class="button small today-button" id="today" type="button">今天</button>
           </div>
           <div class="calendar-month">
-            <button class="icon-button subtle" type="button" data-month="-1" title="上個月" aria-label="上個月"><span data-icon="left"></span></button>
             <h3 id="visible-month" aria-live="polite"></h3>
-            <button class="icon-button subtle" type="button" data-month="1" title="下個月" aria-label="下個月"><span data-icon="right"></span></button>
+            <div class="nav-buttons">
+              <button class="icon-button subtle" type="button" data-month="-1" title="上個月" aria-label="上個月"><span data-icon="left"></span></button>
+              <button class="icon-button subtle" type="button" data-month="1" title="下個月" aria-label="下個月"><span data-icon="right"></span></button>
+            </div>
           </div>
           <div class="calendar-grid weekday-row" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
           <div class="calendar-grid" id="calendar-days" role="group" aria-labelledby="visible-month"></div>

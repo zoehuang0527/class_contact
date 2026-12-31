@@ -82,8 +82,6 @@ function render() {
   const today = todayInTaipei();
   $('#add-entry').hidden = state.role !== 'teacher' || state.loading || state.dataError;
   const { year, month, day, weekday } = dateLabel(state.selected);
-  $('#date-month').textContent = `${month} 月`;
-  $('#date-number').textContent = day;
   $('#date-year').textContent = `${year} 年`;
   $('#selected-date').replaceChildren(document.createTextNode(`${month} 月 ${day} 日・${weekday}`));
   if (state.selected === today) {
@@ -105,7 +103,16 @@ function renderEntries(entries) {
   message.textContent = state.dataError ? '讀取事項失敗，請重新整理頁面後再試。' : '正在讀取聯絡事項…';
   container.replaceChildren();
 
+  if (!message.hidden) return;
+  if (!entries.length) {
+    container.append(element('p', 'empty-day', '這一天沒有事項'));
+    return;
+  }
+
   for (const [category, { label, icon: categoryIcon }] of Object.entries(categories)) {
+    const items = entries.filter((entry) => entry.category === category);
+    if (!items.length) continue;
+
     const section = element('section', 'entry-group ' + category);
     const heading = element('div', 'category-heading');
     const badge = element('span', 'category-icon');
@@ -113,18 +120,10 @@ function renderEntries(entries) {
     const title = element('h3', '', label);
     title.id = 'category-' + category;
     section.setAttribute('aria-labelledby', title.id);
-    const items = entries.filter((entry) => entry.category === category);
-    heading.append(badge, title, element('span', 'count', String(items.length)));
-    section.append(heading);
-
-    if (items.length) {
-      const list = element('ul', 'entry-list');
-      list.append(...items.map(renderEntry));
-      section.append(list);
-    } else if (message.hidden) {
-      section.append(element('p', 'empty-category', '這一天沒有事項'));
-    }
-
+    heading.append(badge, title);
+    const list = element('ul', 'entry-list');
+    list.append(...items.map(renderEntry));
+    section.append(heading, list);
     container.append(section);
   }
 }
